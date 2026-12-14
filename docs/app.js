@@ -24,7 +24,8 @@ document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i
 const key = 'fdd-price-v1'
 const now = new Date()
 const today = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
-let data = {title:'猪肉零售价目表',note:'图片为装盘示意，零售价格以当天确认为准。',date:today,
+const defaultTitle='猪肉价目表'
+let data = {title:defaultTitle,note:'图片为装盘示意，零售价格以当天确认为准。',date:today,
   items: seeds.map(([name,price,unit='斤',second],i)=>({
     name,price:String(price),unit,second:second==null?null:String(second),
     photo:'photos/'+i+'.jpg',group:i<10?0:i<18?1:i<24?2:3,on:true
@@ -41,10 +42,13 @@ try{
   const last=JSON.parse(localStorage.getItem(key))
   if(last && Array.isArray(last.items)){
     data=last
+    // Only migrate the old default once; users can still type it back later.
+    if(!last.titleVersion && last.title==='猪肉零售价目表')data.title=defaultTitle
     if(last.savedDay!==today)data.date=today
   }
 }catch{notify('无法读取上次记录，请核对商品价格')}
 function persist(){
+  data.titleVersion=2
   data.savedDay=today
   try{
     localStorage.setItem(key,JSON.stringify(data))
