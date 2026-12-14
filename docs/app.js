@@ -1,0 +1,280 @@
+const $ = id => document.getElementById(id)
+const groups = ['鲜切肉类','猪骨系列','猪脚与副产','内脏系列']
+const seeds = [
+  ['精品五花肉',22],['标准五花肉',13],['前腿肉',10.5],['后腿肉',9.5],['瘦肉',12],
+  ['梅花肉（纯瘦）',17],['带皮带肥梅花肉',13],['小里脊',18],['猪颈肉',21],['带皮肥肉',5],
+  ['排骨',25],['肋排',35],['筒骨',16,'个'],['尾骨',16],['扇骨',16,'个'],['梅花排骨',16],['上排骨',14],['三叉骨',14,'个'],
+  ['猪脚',13,'个',12],['猪头骨',7,'个'],['猪头皮（不带下巴）',8,'个'],['猪耳朵',21,'个'],['猪舌头',17,'个'],['原味／黑椒香肠',40,'包'],
+  ['大肠',9],['小肠',9],['猪心',17,'个'],['猪肚',40,'个'],['猪肝',9],['猪腰',30,'个']
+]
+const paths = {
+  plus:'M12 5v14M5 12h14',close:'M6 6l12 12M18 6 6 18',
+  image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l6-6 4 4 3-3 5 5M16 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2',
+  edit:'M4 20l4-1 12-12q1-1 0-2l-1-1q-1-1-2 0L5 16ZM14 7l3 3M13 20h7',
+  settings:'M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m7 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+  date:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18',
+  expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  eye:'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  check:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12l3 3 5-6'
+}
+const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+paths[key]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
+const key = 'fdd-price-v1'
+const now = new Date()
+const today = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+let data = {title:'猪肉零售价目表',note:'图片为装盘示意，零售价格以当天确认为准。',date:today,
+  items: seeds.map(([name,price,unit='斤',second],i)=>({
+    name,price:String(price),unit,second:second==null?null:String(second),
+    photo:'photos/'+i+'.jpg',group:i<10?0:i<18?1:i<24?2:3,on:true
+  }))
+}
+let group=-1, editing, photo, redrawTimer, toastTimer, writeFailed=false
+function notify(msg){
+  $('toast').textContent=msg
+  $('toast').hidden=false
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>$('toast').hidden=true,3500)
+}
+try{
+  const last=JSON.parse(localStorage.getItem(key))
+  if(last && Array.isArray(last.items)){
+    data=last
+    if(last.savedDay!==today)data.date=today
+  }
+}catch{notify('无法读取上次记录，请核对商品价格')}
+function persist(){
+  data.savedDay=today
+  try{
+    localStorage.setItem(key,JSON.stringify(data))
+    $('saved').innerHTML=icon('check')+'已保存到本机'
+    $('saved').className=''
+    writeFailed=false
+  }catch{
+    $('saved').textContent='未保存到本机'
+    $('saved').className='fail'
+    if(!writeFailed)notify('本机存储不可用或空间不足，请及时保存价目图')
+    writeFailed=true
+  }
+}
+function visible(){
+  return data.items.filter(i=>(group<0||group===i.group)&&i.name.includes($('search').value.trim()))
+}
+const valid = value => /^\d{1,4}(?:\.\d{1,2})?$/.test(value)
+function update(){
+  const list=visible()
+  const n=list.filter(i=>i.on).length
+  const total=data.items.filter(i=>i.on).length
+  $('count').textContent='共 '+list.length+' 款'
+  $('selected').innerHTML='已选 <b>'+total+'</b> 款'
+  $('all').disabled=!list.length
+  $('all').checked=!!n&&n===list.length
+  $('all').indeterminate=n>0&&n<list.length
+  $('day').textContent=data.date.replaceAll('-','.')
+  $('date').value=data.date
+  clearTimeout(redrawTimer)
+  redrawTimer=setTimeout(()=>drawPoster($('poster'),data,groups).catch(err=>notify(err.message)),140)
+}
+function change(){
+  persist()
+  update()
+}
+function resizeName(el){
+  el.style.height='44px'
+  el.style.height=Math.max(44,el.scrollHeight+2)+'px'
+}
+function resizeNames(){document.querySelectorAll('.product textarea').forEach(resizeName)}
+window.addEventListener('resize',resizeNames)
+function render(){
+  Array.from($('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-pressed',i===group+1))
+  const rows=$('rows')
+  rows.replaceChildren()
+  visible().forEach(item=>{
+    const row=document.createElement('div')
+    row.className='row'
+    row.innerHTML='<label><input type="checkbox"></label><div class="product"><button><img alt=""></button><textarea rows="1" maxlength="15" placeholder="输入品名" autocomplete="off"></textarea></div><div class="values"></div><span class="unit"></span><button class="pen">'+icon('edit')+'</button>'
+    const box=row.querySelector('input')
+    box.setAttribute('aria-label','选择'+item.name)
+    box.checked=item.on
+    box.onchange=()=>{item.on=box.checked;change()}
+    row.querySelector('img').src=item.photo||'logo.png'
+    if(!item.photo)row.querySelector('img').style.objectFit='contain'
+    const name=row.querySelector('.product textarea')
+    name.value=item.name
+    name.setAttribute('aria-label',item.name+'品名')
+    row.querySelector('.product button').setAttribute('aria-label','更换'+item.name+'图片')
+    name.oninput=()=>{
+      if(/[\r\n]/.test(name.value))name.value=name.value.replace(/[\r\n]/g,'')
+      item.name=name.value.trim()
+      resizeName(name)
+      name.classList.toggle('invalid',!item.name)
+      change()
+    }
+    name.onblur=()=>{name.value=item.name;name.scrollLeft=0}
+    name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)name.blur()}
+    row.querySelector('.unit').textContent='/ '+item.unit
+    row.querySelector('.pen').setAttribute('aria-label','编辑'+item.name)
+    row.querySelectorAll('button').forEach(b=>b.onclick=()=>openEditor(item))
+    for(const field of (item.second==null?['price']:['price','second'])){
+      const tag=item.second==null?'':field==='price'?'前脚':'后脚'
+      const wrap=document.createElement('div')
+      wrap.className='money'
+      wrap.innerHTML=(tag?'<small>'+tag+'</small>':'¥')+'<input inputmode="decimal" maxlength="7" autocomplete="off">'
+      const input=wrap.querySelector('input')
+      input.value=item[field]
+      input.setAttribute('aria-label',item.name+tag+'价格')
+      const validate=()=>wrap.classList.toggle('invalid',!valid(input.value))
+      validate()
+      input.onfocus=()=>input.select()
+      input.oninput=()=>{
+        input.value=input.value.replace('。','.').replace(',','.')
+        item[field]=input.value
+        validate()
+        change()
+      }
+      input.onblur=()=>{
+        if(!valid(input.value))notify('价格请填 0 至 9999.99，最多两位小数')
+      }
+      input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+      row.querySelector('.values').append(wrap)
+    }
+    rows.append(row)
+  })
+  resizeNames()
+  if(!rows.children.length) rows.innerHTML='<p class="empty">没有找到商品</p>'
+  update()
+}
+;['全部',...groups].forEach((label,index)=>{
+  const tab=document.createElement('button')
+  tab.textContent=label
+  tab.onclick=()=>{
+    group=index-1
+    render()
+    $('rows').scrollTop=0
+    if(scrollY>0)window.scrollTo(0,0)
+  }
+  $('tabs').append(tab)
+})
+$('search').oninput=()=>{render();$('rows').scrollTop=0}
+$('date').onchange=()=>{data.date=$('date').value||today;change()}
+$('all').onchange=()=>{visible().forEach(i=>i.on=$('all').checked);persist();render()}
+groups.forEach((g,i)=>$('category').add(new Option(g,i)))
+;['斤','个','包','份','公斤','盒','袋','只','对','条','块','盘'].forEach(u=>$('unit').add(new Option(u,u)))
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+function openEditor(item){
+  editing=item
+  $('editTitle').textContent=item?'编辑商品':'新增商品'
+  $('name').value=item?.name||''
+  $('category').value=item?.group??Math.max(group,0)
+  $('unit').value=item?.unit||'斤'
+  $('include').checked=item?.on??true
+  $('upload').value=''
+  photo=item?.photo||''
+  $('thumb').src=photo||'logo.png'
+  $('thumb').style.objectFit=photo?'cover':'contain'
+  $('remove').hidden=!item
+  $('prices').replaceChildren()
+  for(const field of (item?.second==null?['price']:['price','second'])){
+    const label=document.createElement('label')
+    label.textContent=(item?.second==null?'零售价':field==='price'?'前脚':'后脚')+'（元）'
+    const input=document.createElement('input')
+    input.name=field
+    input.inputMode='decimal'
+    input.required=true
+    input.pattern='[0-9]{1,4}([.][0-9]{1,2})?'
+    input.placeholder='0.00'
+    input.value=item?.[field]||''
+    label.append(input)
+    $('prices').append(label)
+  }
+  $('edit').showModal()
+}
+$('add').onclick=()=>openEditor(null)
+$('upload').onchange=async()=>{
+  const file=$('upload').files[0]
+  if(!file)return
+  const url=URL.createObjectURL(file)
+  const save=$('editForm').querySelector('.primary')
+  save.disabled=true
+  try{
+    const img=await picture(url)
+    const size=Math.min(img.width,img.height)
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=360
+    canvas.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,360,360)
+    photo=canvas.toDataURL('image/jpeg',.85)
+    $('thumb').src=photo
+    $('thumb').style.objectFit='cover'
+  }catch{alert('无法读取照片，请换一张 JPG 或 PNG 图片')}
+  finally{URL.revokeObjectURL(url);pictures.delete(url);save.disabled=false}
+}
+$('editForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('name').value.trim()
+  if(!name)return alert('请填写商品名称')
+  const values=new FormData(e.target)
+  const next={name,photo,group:Number($('category').value),unit:$('unit').value,on:$('include').checked,price:values.get('price'),second:values.get('second')}
+  if(editing)Object.assign(editing,next)
+  else data.items.push(next)
+  if(group!==-1)group=next.group
+  $('search').value=''
+  $('edit').close()
+  persist()
+  render()
+  const row=$('rows').children[visible().indexOf(editing||next)]
+  row?.scrollIntoView({block:'center'})
+}
+$('remove').onclick=()=>{
+  if(!confirm('确定删除「'+editing.name+'」吗？'))return
+  data.items=data.items.filter(i=>i!==editing)
+  $('edit').close()
+  persist()
+  render()
+}
+$('settings').onclick=()=>{
+  $('heading').value=data.title
+  $('note').value=data.note
+  $('config').showModal()
+}
+$('configForm').onsubmit=e=>{
+  e.preventDefault()
+  if(!$('heading').value.trim())return alert('请填写标题')
+  data.title=$('heading').value.trim()
+  data.note=$('note').value.trim()
+  $('config').close()
+  change()
+}
+async function showImage(preview){
+  const selected=data.items.filter(i=>i.on)
+  if(!selected.length)return notify('请至少勾选一款商品')
+  const bad=selected.find(i=>!i.name||!valid(i.price)||(i.second!=null&&!valid(i.second)))
+  if(bad){
+    group=bad.group
+    $('search').value=''
+    render()
+    const row=$('rows').children[visible().indexOf(bad)]
+    const input=row.querySelector(!bad.name?'.product textarea':'.invalid input')
+    input.scrollIntoView({block:'center'})
+    input.focus()
+    return notify(!bad.name?'请填写商品名称':'请检查「'+bad.name+'」的价格')
+  }
+  $('generate').disabled=true
+  try{
+    clearTimeout(redrawTimer)
+    await drawPoster($('poster'),data,groups)
+    const url=$('poster').toDataURL('image/jpeg',.95)
+    if(!url.startsWith('data:image'))throw new Error('图片过长，请减少勾选的商品再生成')
+    $('output').src=url
+    $('download').href=url
+    $('download').download='肥嘟嘟-'+data.date+'.jpg'
+    $('resultTitle').textContent=preview?'价目图预览':'竖版价目图已生成'
+    $('result').showModal()
+    document.querySelector('.full').scrollTop=0
+  }catch(err){notify(err.message)}
+  finally{$('generate').disabled=false}
+}
+$('poster').onclick=$('look').onclick=$('expand').onclick=()=>showImage(true)
+$('generate').onclick=()=>showImage(false)
+if(/MicroMessenger/i.test(navigator.userAgent))$('download').hidden=true
+render()
+persist()

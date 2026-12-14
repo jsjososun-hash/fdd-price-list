@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffdf9">
+<title>肥嘟嘟肉业｜价目表生成器</title>
+<meta name="description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
+<link rel="canonical" href="https://jsjososun-hash.github.io/fdd-price-list/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="肥嘟嘟肉业">
+<meta property="og:title" content="肥嘟嘟肉业｜价目表生成器">
+<meta property="og:description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
+<meta property="og:url" content="https://jsjososun-hash.github.io/fdd-price-list/">
+<meta property="og:image" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
+<meta property="og:image:secure_url" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="肥嘟嘟肉业价目表">
+<meta itemprop="name" content="肥嘟嘟肉业｜价目表生成器">
+<meta itemprop="description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
+<meta itemprop="image" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="肥嘟嘟肉业｜价目表生成器">
+<meta name="twitter:description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
+<meta name="twitter:image" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
+<link rel="icon" href="wechat-price.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="wechat-price.jpg">
+<link rel="stylesheet" href="style.css">
+<script defer src="poster.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<img src="wechat-price.jpg" width="400" height="400" alt="" aria-hidden="true" fetchpriority="low" style="position:absolute;left:-420px;top:0;pointer-events:none">
+<header><div class="wrap bar">
+<img src="logo.png" alt="肥嘟嘟肉业"><h1>价目表生成器</h1>
+<span id="saved" role="status"></span>
+<button id="settings" class="outline"><i data-i="settings"></i>价目表设置</button>
+</div></header>
+<main class="wrap">
+<section class="panel editor">
+<div class="title"><h2>商品管理</h2><span id="count"></span>
+<button class="add" id="add"><i data-i="plus"></i>新增商品</button></div>
+<div class="tools"><label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="搜索商品名称" aria-label="搜索商品名称"></label><label class="date"><i data-i="date"></i><span id="day"></span><input id="date" type="date" aria-label="价目表日期"></label></div>
+<nav id="tabs" aria-label="筛选商品"></nav>
+<div class="row labels"><label><input type="checkbox" id="all" aria-label="全选筛选结果"></label><span>商品名称</span><span>零售价（元）</span><span>单位</span><span>编辑</span></div>
+<div id="rows"></div>
+</section>
+<section class="panel preview">
+<div class="title"><h2>价目图预览</h2><button id="expand"><i data-i="expand"></i>放大查看</button></div>
+<div class="paper"><canvas id="poster" width="1080" height="3300" aria-label="竖版价目图"></canvas></div>
+<div class="actions"><span id="selected"></span><button class="mobile" id="look"><i data-i="eye"></i>预览</button><button class="primary" id="generate"><i data-i="image"></i>生成价目图</button></div>
+</section>
+</main>
+<dialog id="edit"><form id="editForm">
+<div class="title"><h2 id="editTitle"></h2><button type="button" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+<div class="fields">
+<label class="photo"><img id="thumb" alt=""><span><i data-i="image"></i>选择商品照片</span><input type="file" accept="image/*" id="upload"></label>
+<label>商品名称<input id="name" required maxlength="15" placeholder="如 标准五花肉"></label>
+<div class="pair"><label>所属分类<select id="category"></select></label><label>计价单位<select id="unit"></select></label></div>
+<div class="pair" id="prices"></div>
+<label class="check"><input type="checkbox" id="include">在价目图中显示</label>
+</div>
+<div class="bottom"><button type="button" id="remove">删除商品</button><button class="primary">保存商品</button></div>
+</form></dialog>
+<dialog id="config"><form id="configForm">
+<div class="title"><h2>价目表设置</h2><button type="button" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+<div class="fields">
+<label>价目图标题<input id="heading" maxlength="12" required></label>
+<label>底部说明<textarea id="note" maxlength="48" rows="3"></textarea></label>
+<p>商品和价格保存在当前浏览器，清除缓存或更换设备后可能无法找回。请保存好生成的价目图。</p>
+</div><div class="bottom"><button class="primary">保存设置</button></div>
+</form></dialog>
+<dialog id="result"><div class="title"><h2 id="resultTitle"></h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+<div class="full"><img id="output" alt="肥嘟嘟肉业竖版价目图"></div>
+<div class="bottom"><span>微信中长按图片保存或转发</span><a class="primary" id="download" download>保存图片</a></div>
+</dialog>
+<div id="toast" role="alert" hidden></div>
+</body></html>
