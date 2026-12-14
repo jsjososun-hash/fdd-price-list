@@ -7,33 +7,35 @@
 <title>肥嘟嘟肉业｜价目表生成器</title>
 <meta name="description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
 <link rel="canonical" href="https://jsjososun-hash.github.io/fdd-price-list/">
+<meta property="og:image" content="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg">
+<link rel="image_src" href="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg">
+<meta property="og:title" content="肥嘟嘟肉业｜价目表生成器">
+<meta property="og:description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
+<meta property="og:url" content="https://jsjososun-hash.github.io/fdd-price-list/?share=price-v2">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:site_name" content="肥嘟嘟肉业">
-<meta property="og:title" content="肥嘟嘟肉业｜价目表生成器">
-<meta property="og:description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
-<meta property="og:url" content="https://jsjososun-hash.github.io/fdd-price-list/">
-<meta property="og:image" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
-<meta property="og:image:secure_url" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
+<meta property="og:image:secure_url" content="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="800">
+<meta property="og:image:width" content="360">
+<meta property="og:image:height" content="360">
 <meta property="og:image:alt" content="肥嘟嘟肉业价目表">
 <meta itemprop="name" content="肥嘟嘟肉业｜价目表生成器">
 <meta itemprop="description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
-<meta itemprop="image" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
+<meta itemprop="image" content="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="肥嘟嘟肉业｜价目表生成器">
 <meta name="twitter:description" content="改品名、调价格、添商品，一键生成微信竖版价目图。">
-<meta name="twitter:image" content="https://jsjososun-hash.github.io/fdd-price-list/wechat-price.jpg">
-<link rel="icon" href="wechat-price.jpg" type="image/jpeg">
-<link rel="apple-touch-icon" href="wechat-price.jpg">
-<link rel="stylesheet" href="style.css">
+<meta name="twitter:image" content="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg">
+<link rel="icon" href="cover-v2.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="cover-v2.jpg">
+<link rel="preload" as="image" href="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=2">
 <script defer src="poster.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=2"></script>
 </head>
 <body>
-<img src="wechat-price.jpg" width="400" height="400" alt="" aria-hidden="true" fetchpriority="low" style="position:absolute;left:-420px;top:0;pointer-events:none">
+<div style="height:0;overflow:hidden" aria-hidden="true"><img src="https://jsjososun-hash.github.io/fdd-price-list/cover-v2.jpg" width="360" height="360" alt="肥嘟嘟肉业价目表" fetchpriority="high" loading="eager"></div>
 <header><div class="wrap bar">
 <img src="logo.png" alt="肥嘟嘟肉业"><h1>价目表生成器</h1>
 <span id="saved" role="status"></span>
@@ -73,9 +75,12 @@
 <p>商品和价格保存在当前浏览器，清除缓存或更换设备后可能无法找回。请保存好生成的价目图。</p>
 </div><div class="bottom"><button class="primary">保存设置</button></div>
 </form></dialog>
-<dialog id="result"><div class="title"><h2 id="resultTitle"></h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+<dialog id="result" aria-labelledby="resultTitle"><div class="title">
+<h2 id="resultTitle"></h2>
+<a class="primary" id="download" download aria-label="下载价目图"><i data-i="download"></i>下载</a>
+<button data-close aria-label="关闭"><i data-i="close"></i></button></div>
 <div class="full"><img id="output" alt="肥嘟嘟肉业竖版价目图"></div>
-<div class="bottom"><span>微信中长按图片保存或转发</span><a class="primary" id="download" download>保存图片</a></div>
+<div class="bottom"><span id="saveHint" role="status"></span></div>
 </dialog>
 <div id="toast" role="alert" hidden></div>
 </body></html>

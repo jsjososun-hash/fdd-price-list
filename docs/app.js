@@ -9,6 +9,7 @@ const seeds = [
 ]
 const paths = {
   plus:'M12 5v14M5 12h14',close:'M6 6l12 12M18 6 6 18',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
   image:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l6-6 4 4 3-3 5 5M16 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2',
   edit:'M4 20l4-1 12-12q1-1 0-2l-1-1q-1-1-2 0L5 16ZM14 7l3 3M13 20h7',
   settings:'M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m7 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
@@ -244,6 +245,41 @@ $('configForm').onsubmit=e=>{
   $('config').close()
   change()
 }
+const inWeChat=/MicroMessenger/i.test(navigator.userAgent)
+const longPress='长按上方图片，选择「保存图片」或转发'
+let shareFile
+
+function prepareDownload(url){
+  const link=$('download')
+  link.href=url
+  link.download='肥嘟嘟-'+data.date+'.jpg'
+  $('saveHint').textContent=inWeChat?longPress:'点击「下载」保存完整高清价目图'
+  shareFile=null
+  // Prepare the exact JPEG before the tap so native sharing keeps its user gesture.
+  if(!inWeChat||!navigator.share||!navigator.canShare)return
+  try{
+    const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0))
+    const file=new File([bytes],link.download,{type:'image/jpeg'})
+    if(navigator.canShare({files:[file]}))shareFile=file
+  }catch{ /* The download link and the long-press image still work. */ }
+}
+$('download').onclick=async event=>{
+  if(!inWeChat)return
+  if(!shareFile){
+    if(!('download' in event.currentTarget))event.preventDefault()
+    $('saveHint').textContent='若未弹出下载，请长按上方图片保存到相册'
+    return
+  }
+  event.preventDefault()
+  const current=shareFile
+  try{
+    await navigator.share({files:[current]})
+  }catch(err){
+    if(shareFile!==current||err.name==='AbortError')return
+    shareFile=null
+    $('saveHint').textContent='请长按上方图片保存，或再次点「下载」尝试直接下载'
+  }
+}
 async function showImage(preview){
   const selected=data.items.filter(i=>i.on)
   if(!selected.length)return notify('请至少勾选一款商品')
@@ -265,8 +301,7 @@ async function showImage(preview){
     const url=$('poster').toDataURL('image/jpeg',.95)
     if(!url.startsWith('data:image'))throw new Error('图片过长，请减少勾选的商品再生成')
     $('output').src=url
-    $('download').href=url
-    $('download').download='肥嘟嘟-'+data.date+'.jpg'
+    prepareDownload(url)
     $('resultTitle').textContent=preview?'价目图预览':'竖版价目图已生成'
     $('result').showModal()
     document.querySelector('.full').scrollTop=0
@@ -275,6 +310,5 @@ async function showImage(preview){
 }
 $('poster').onclick=$('look').onclick=$('expand').onclick=()=>showImage(true)
 $('generate').onclick=()=>showImage(false)
-if(/MicroMessenger/i.test(navigator.userAgent))$('download').hidden=true
 render()
 persist()
