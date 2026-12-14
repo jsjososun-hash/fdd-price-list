@@ -26,10 +26,45 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2
 .title{padding:0 var(--pad);min-height:78px;gap:10px}
 h2{font-size:21px;letter-spacing:.02em}
 .title button{margin-left:auto}
+.title-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.title-actions button{margin-left:0}
 #count,.bottom span{font-size:14px;color:var(--muted)}
 .add,.primary{padding:0 17px;color:white;background:var(--wine)}
 .add:hover,.primary:hover{color:white;background:#77151e}
 .outline{padding:0 14px}
+.editor.sorting .tools,.editor.sorting .labels,.editor.sorting-groups nav{display:none}
+.sort-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px var(--pad);background:#faf7f2;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sort-modes{display:inline-flex;padding:3px;background:#eee7df;border-radius:10px;gap:2px}
+.sort-modes button{height:34px;padding:0 14px;border-radius:8px;font-size:14px;color:#675b54;font-weight:600}
+.sort-modes button:hover{background:none;color:var(--wine)}
+.sort-modes button[aria-selected=true]{background:white;color:var(--wine);box-shadow:0 1px 4px #3c201014}
+.sort-tip{font-size:13px;color:var(--muted)}
+.sort-section-head{display:flex;align-items:center;gap:10px;padding:10px var(--pad);background:#faf7f2;border-bottom:1px solid var(--line)}
+.sort-section-title{font-size:15px;font-weight:700;color:var(--wine);display:inline-flex;align-items:center;gap:8px}
+.sort-section-title:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--wine)}
+.sort-section-count{font-size:13px;color:var(--muted);margin-right:auto}
+.sort-row{display:flex;align-items:center;gap:12px;padding:10px var(--pad);border-bottom:1px solid #f1ede9;background:white;position:relative}
+.sort-row.is-off .sort-thumb,.sort-row.is-off .sort-info{opacity:.62}
+.sort-row.dragging{z-index:5;background:#fffbf6;box-shadow:0 8px 24px #3c201024;border-radius:10px;border-bottom-color:transparent}
+@keyframes sortPulse{from{background:#fdeee5}to{background:white}}
+@keyframes headPulse{from{background:#fdeee5}to{background:#faf7f2}}
+.sort-row.moved{animation:sortPulse .55s ease-out}
+.sort-section-head.moved{animation:headPulse .55s ease-out}
+body.sorting-drag{user-select:none;-webkit-user-select:none}
+.drag-handle{width:38px;height:42px;padding:0;color:#a1938a;touch-action:none;cursor:grab;flex:none}
+.drag-handle:active{cursor:grabbing;color:var(--wine);background:#f8f0ea}
+.sort-thumb{width:48px;height:48px;border-radius:9px;object-fit:cover;background:#faf6ee;flex:none}
+.sort-index{width:28px;height:28px;border-radius:8px;background:#f8ecea;color:var(--wine);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sort-info{flex:1;min-width:0}
+.sort-name{font-size:15px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.off-tag{display:inline-block;font-size:11px;color:#796b64;background:#f2ece5;border-radius:5px;padding:1px 6px;margin-left:6px;font-weight:500;vertical-align:middle}
+.sort-meta{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.sort-ops{display:inline-flex;align-items:center;gap:6px;flex:none}
+.move-btn{width:38px;height:38px;padding:0;border:1px solid #e3dbd3;border-radius:9px;background:white;color:var(--ink)}
+.move-btn:hover:not(:disabled){border-color:var(--wine);color:var(--wine);background:#fdf4f2}
+.move-btn:disabled{opacity:.3;cursor:default;transform:none}
+.sort-group-card{min-height:76px}
+.sort-empty{text-align:center;color:var(--muted);padding:20px 12px;font-size:14px}
 .tools{padding:0 var(--pad);gap:12px}
 .search,.date{height:44px;padding:0 13px;color:#7e756e}
 .search{flex:1;background:#fbfaf8;min-width:0}
@@ -105,7 +140,7 @@ dialog h2{font-size:18px}
 #toast{position:fixed;z-index:8;bottom:110px;left:50%;transform:translateX(-50%);background:#392321ed;padding:12px 18px;border-radius:10px;color:white;width:max-content;max-width:90%}
 @media(max-width:1050px){:root{--pad:16px}.wrap{width:97%}main.wrap{gap:12px}.product{gap:8px}.product img{width:50px;height:50px}.money{width:94%;padding:0 5px}.paper{margin:0 8px}}
 @media(max-width:870px){
-body{background:white}
+:root,body{background:white}
 .wrap{width:100%}
 .bar{height:62px;padding:0 var(--pad);gap:10px}
 .bar img{width:122px}
@@ -115,9 +150,23 @@ h1{font-size:16px;padding-left:10px;margin:0}
 #settings i,#settings svg{width:22px;height:22px}
 main.wrap{height:auto;min-height:0;display:block;margin:0}
 .panel{border:0;border-radius:0;box-shadow:none;overflow:visible}
-.title{min-height:66px}
+.title{min-height:66px;gap:8px}
 h2{font-size:19px}
-.add{padding:0 12px;height:44px}
+.title-actions{gap:6px}
+.title-actions button{padding:0 10px;height:40px;font-size:13px;gap:4px}
+.title-actions i,.title-actions svg{width:16px;height:16px}
+.editor.sorting .title{position:sticky;top:0;z-index:3;background:white;border-bottom:1px solid var(--line)}
+.editor.sorting nav{position:static}
+.sort-bar{padding:9px var(--pad);gap:8px}
+.sort-modes{width:100%}
+.sort-modes button{flex:1;height:36px}
+.sort-tip{font-size:12px}
+.sort-section-head{padding:9px var(--pad)}
+.sort-row{padding:9px var(--pad);gap:8px}
+.drag-handle{width:36px;height:42px}
+.sort-thumb{width:42px;height:42px}
+.move-btn{width:38px;height:38px}
+.add{padding:0 12px;height:40px}
 .tools{gap:8px}
 .search,.date{padding:0 9px}
 .search input{font-size:16px}
@@ -145,4 +194,5 @@ nav button{font-size:clamp(13px,3.65vw,16px);height:52px}
 #result{border-radius:12px}
 .bottom span{font-size:13px}
 }
-@media(max-width:365px){:root{--pad:10px}.bar img{width:106px}.product img{width:36px;height:36px}.mobile i,.date i{display:none}.money{padding:0 3px}.money input{font-size:16px}.actions{gap:6px}}
+@media(max-width:420px){#count{font-size:12px}}
+@media(max-width:365px){:root{--pad:10px}.bar img{width:106px}.title-actions i,.title-actions svg{display:none}.title-actions button{padding:0 8px}.product img,.sort-thumb{width:36px;height:36px}.move-btn{width:34px;height:36px}.mobile i,.date i{display:none}.money{padding:0 3px}.money input{font-size:16px}.actions{gap:6px}}

@@ -14,9 +14,11 @@ function picture(url) {
 
 async function drawPoster(canvas, data, groups) {
   const chosen = data.items.filter(item => item.on)
-  const sections = groups.map((name, i) => ({
-    name, items: chosen.filter(item => item.group === i)
-  })).filter(section => section.items.length)
+  const rawOrder = Array.isArray(data.groupOrder) ? data.groupOrder : []
+  const order = [...new Set([...rawOrder.filter(i => Number.isInteger(i) && i >= 0 && i < groups.length), ...groups.map((_, i) => i)])]
+  const sections = order.map(i => ({
+    name: groups[i], items: chosen.filter(item => item.group === i)
+  })).filter(section => section.name && section.items.length)
   const [bg, logo, ...images] = await Promise.all(['pork.jpg', 'logo.png', ...chosen.map(i => i.photo || 'logo.png')].map(picture))
   const photos = new Map(chosen.map((item,i) => [item, images[i]]))
   const height = Math.max(1460, 310 + sections.reduce((sum, s) => sum + 110 + Math.ceil(s.items.length/2)*190,0) + 188)
